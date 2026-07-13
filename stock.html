@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Monitor - AI CCTV</title>
+    <style>
+        :root {
+            --bg-main: #f1f5f9; --bg-sidebar: #ffffff; --bg-card: #ffffff; --bg-input: #ffffff;
+            --border-color: #cbd5e1; --text-main: #0f172a; --text-muted: #64748b; --text-sub: #475569;
+            --accent-red: #ef4444; --accent-blue: #3b82f6; --accent-green: #22c55e; --accent-yellow: #f59e0b;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', -apple-system, sans-serif; }
+        body { background-color: var(--bg-main); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; }
+        .sidebar { width: 280px; min-width: 280px; background: var(--bg-sidebar); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; padding: 20px; box-shadow: 2px 0 10px rgba(0,0,0,0.03); }
+        .logo-area { text-align: center; padding-bottom: 20px; border-bottom: 1px solid var(--border-color); margin-bottom: 24px; }
+        .logo-text { font-size: 1.4rem; font-weight: 800; background: linear-gradient(135deg, var(--accent-red), var(--accent-blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .logo-sub { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 2px; margin-top: 4px; }
+        .section-title { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border-color); }
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 24px; }
+        .info-box { background: var(--bg-main); border-radius: 8px; padding: 10px; text-align: center; border: 1px solid var(--border-color); }
+        .info-value { font-size: 1.2rem; font-weight: 800; color: var(--accent-green); }
+        .info-label { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; }
+        .nav-link { display: block; padding: 12px; background: #f8fafc; border: 1px solid var(--border-color); border-radius: 8px; text-align: center; text-decoration: none; color: var(--text-sub); font-weight: 600; margin-bottom: 10px; transition: 0.2s; }
+        .nav-link:hover { border-color: var(--accent-red); color: var(--accent-red); background: #fef2f2; }
+
+        .main-content { flex-grow: 1; display: flex; flex-direction: column; padding: 24px 32px; overflow-y: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        .header-title h1 { font-size: 1.8rem; font-weight: 800; color: #0f172a; margin-bottom: 4px; }
+        .header-title p { color: var(--text-muted); font-size: 0.85rem; }
+        
+        .config-box { background: #ffffff; border: 2px solid var(--accent-green); border-radius: 12px; margin-bottom: 24px; padding: 24px; box-shadow: 0 4px 6px rgba(34, 197, 94, 0.1); }
+        .form-row { display: flex; gap: 15px; margin-bottom: 0; align-items: flex-end; }
+        .form-group { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+        .form-group label { font-size: 0.85rem; color: var(--text-sub); font-weight: 700; }
+        .form-control { background: var(--bg-input); border: 2px solid var(--border-color); border-radius: 8px; padding: 12px 16px; color: var(--text-main); font-size: 1rem; outline: none; transition: 0.2s; }
+        .form-control:focus { border-color: var(--accent-green); box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.1); }
+        .btn { padding: 12px 24px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 0.95rem; white-space: nowrap;}
+        .btn-primary { background: var(--accent-red); color: white; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3); }
+        .btn-primary:hover { background: #dc2626; transform: translateY(-1px); }
+        .btn-secondary { background: var(--border-color); color: var(--text-main); }
+        .btn-success { background: var(--accent-green); color: white; }
+        .btn-warning { background: var(--accent-yellow); color: black; }
+
+        .stock-video-wrapper { position: relative; width: 100%; max-width: 1000px; background: #000; border-radius: 12px; overflow: hidden; aspect-ratio: 16/9; border: 2px solid var(--border-color); margin-bottom: 30px; margin-left: auto; margin-right: auto; box-shadow: 0 10px 15px rgba(0,0,0,0.1);}
+        .stock-video-wrapper img { width: 100%; height: 100%; object-fit: fill; }
+        .stock-video-wrapper canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        .stock-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+        .stock-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 15px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.05); transition: 0.3s; }
+        .stock-card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px rgba(0,0,0,0.1); border-color: var(--accent-green); }
+        .stock-card img { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; margin-bottom: 15px; background: #f1f5f9; }
+        .stock-count { font-size: 2.5rem; font-weight: 800; color: var(--accent-green); line-height: 1; margin-bottom: 5px; }
+        .stock-name { font-size: 1rem; font-weight: 700; color: var(--text-sub); text-transform: uppercase; }
+        .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); background: var(--bg-card); border-radius: 12px; border: 2px dashed var(--border-color); }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="logo-area">
+            <div class="logo-text">SECURITY AI</div>
+            <div class="logo-sub">Surveillance System</div>
+        </div>
+        <img src="https://hrms.komatsuindia.com/Content/vendors/images/challan_logo.jpg" alt="Security Icon" style="margin-bottom: 10px; max-width: 100%;">
+        
+        <a href="/" class="nav-link">🛡️ Go to Safety Command Center</a>
+
+        <div class="section-title">Stock Stats</div>
+        <div class="info-grid">
+            <div class="info-box">
+                <div class="info-value" id="total-items">0</div>
+                <div class="info-label">Unique Items</div>
+            </div>
+            <div class="info-box">
+                <div class="info-value" id="total-count">0</div>
+                <div class="info-label">Total Counted</div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="header">
+            <div class="header-title">
+                <h1>📦 Stock Monitoring System</h1>
+                <p>Draw a zone on the camera feed to automatically identify and count products</p>
+            </div>
+        </div>
+
+        <div class="config-box">
+            <div class="form-row">
+                <div class="form-group" style="flex: 3;">
+                    <label>Camera RTSP URL</label>
+                    <input type="text" id="stock-url" class="form-control" placeholder="rtsp://username:password@ip:554/stream1">
+                </div>
+                <button class="btn btn-success" onclick="startStockStream()">▶ Start</button>
+                <button class="btn btn-warning" id="btn-draw-roi" onclick="enableDrawMode()">✏️ Draw Zone</button>
+                <button class="btn btn-secondary" onclick="clearRoi()">🗑️ Clear</button>
+                <button class="btn btn-primary" onclick="stopStockStream()">⏹ Stop</button>
+            </div>
+        </div>
+
+        <div class="stock-video-wrapper">
+            <img id="stock-video" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Stock Feed">
+            <canvas id="stock-canvas"></canvas>
+        </div>
+
+        <h2 style="margin-bottom: 20px; color: var(--text-sub);">Counted Inventory</h2>
+        <div id="stock-grid" class="stock-grid">
+            <div class="empty-state" style="grid-column: 1 / -1;">
+                <div style="font-size: 2rem; margin-bottom: 10px;">🛒</div>
+                <div>No items counted yet. Start camera and draw a counting zone.</div>
+            </div>
+        </div>
+
+        <div style="text-align: center; padding: 20px; color: #94a3b8; font-size: 0.75rem; border-top: 1px solid var(--border-color); margin-top: auto;">
+            AI CCTV Command Center • Group G00171 • Intel AI for Manufacturing
+        </div>
+    </main>
+
+    <script>
+        let stockWs = null;
+        let isDrawing = false;
+        let drawMode = false;
+        let startX, startY;
+        let roi_coords_pct = null;
+        let stockItems = {};
+
+        const canvas = document.getElementById('stock-canvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeStockCanvas() {
+            const video = document.getElementById('stock-video');
+            if (canvas.width !== video.clientWidth || canvas.height !== video.clientHeight) {
+                canvas.width = video.clientWidth;
+                canvas.height = video.clientHeight;
+                if (roi_coords_pct) drawRoiOnCanvas();
+            }
+        }
+
+        function drawRoiOnCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (!roi_coords_pct) return;
+            ctx.strokeStyle = '#00ff00';
+            ctx.lineWidth = 4;
+            ctx.fillStyle = 'rgba(0, 255, 0, 0.15)';
+            const x = roi_coords_pct[0] * canvas.width;
+            const y = roi_coords_pct[1] * canvas.height;
+            const w = (roi_coords_pct[2] - roi_coords_pct[0]) * canvas.width;
+            const h = (roi_coords_pct[3] - roi_coords_pct[1]) * canvas.height;
+            ctx.fillRect(x, y, w, h);
+            ctx.strokeRect(x, y, w, h);
+        }
+
+        canvas.addEventListener('mousedown', (e) => {
+            if (!drawMode) return;
+            isDrawing = true;
+            const rect = canvas.getBoundingClientRect();
+            startX = e.clientX - rect.left;
+            startY = e.clientY - rect.top;
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (!isDrawing || !drawMode) return;
+            const rect = canvas.getBoundingClientRect();
+            const currX = e.clientX - rect.left;
+            const currY = e.clientY - rect.top;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = '#00ff00';
+            ctx.fillStyle = 'rgba(0, 255, 0, 0.15)';
+            ctx.lineWidth = 4;
+            ctx.fillRect(startX, startY, currX - startX, currY - startY);
+            ctx.strokeRect(startX, startY, currX - startX, currY - startY);
+        });
+
+        canvas.addEventListener('mouseup', (e) => {
+            if (!isDrawing) return;
+            isDrawing = false;
+            const rect = canvas.getBoundingClientRect();
+            const endX = e.clientX - rect.left;
+            const endY = e.clientY - rect.top;
+            
+            roi_coords_pct = [
+                Math.min(startX, endX) / canvas.width,
+                Math.min(startY, endY) / canvas.height,
+                Math.max(startX, endX) / canvas.width,
+                Math.max(startY, endY) / canvas.height
+            ];
+            
+            drawMode = false;
+            document.getElementById('btn-draw-roi').innerText = '✏️ Draw Zone';
+            canvas.style.cursor = 'default';
+            drawRoiOnCanvas();
+            
+            if (stockWs && stockWs.readyState === WebSocket.OPEN) {
+                stockWs.send(JSON.stringify({ action: "set_roi", roi: roi_coords_pct }));
+            }
+        });
+
+        function enableDrawMode() {
+            if(!stockWs || stockWs.readyState !== WebSocket.OPEN) return alert("Start the camera first!");
+            drawMode = true;
+            document.getElementById('btn-draw-roi').innerText = '🎯 Click & Drag on Video...';
+            canvas.style.cursor = "crosshair";
+        }
+
+        function clearRoi() {
+            roi_coords_pct = null;
+            drawMode = false;
+            document.getElementById('btn-draw-roi').innerText = '✏️ Draw Zone';
+            canvas.style.cursor = 'default';
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (stockWs && stockWs.readyState === WebSocket.OPEN) {
+                stockWs.send(JSON.stringify({ action: "set_roi", roi: null }));
+            }
+        }
+
+        function startStockStream() {
+            const url = document.getElementById('stock-url').value.trim();
+            if(!url) return alert("Enter RTSP URL");
+            if(stockWs) stockWs.close();
+            stockItems = {};
+            updateStockGrid();
+            
+            stockWs = new WebSocket(`ws://${window.location.host}/ws/stock/stock_main`);
+            stockWs.onopen = () => { stockWs.send(JSON.stringify({ action: "start", url: url })); };
+            stockWs.onmessage = (e) => {
+                const data = JSON.parse(e.data);
+                document.getElementById('stock-video').src = "data:image/jpeg;base64," + data.frame;
+                resizeStockCanvas(); 
+                if (data.stock_update) updateStockGrid(data.stock_update);
+            };
+            stockWs.onerror = () => alert("Failed to connect to Stock WebSocket");
+        }
+
+        function stopStockStream() {
+            if(stockWs) { stockWs.send(JSON.stringify({ action: "stop" })); stockWs.close(); stockWs = null; }
+            document.getElementById('stock-video').src = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+            clearRoi();
+        }
+
+        function updateStockGrid(update) {
+            if(update) stockItems[update.item] = { count: update.count, image: update.image };
+            const grid = document.getElementById('stock-grid');
+            const keys = Object.keys(stockItems);
+            
+            let totalItems = keys.length;
+            let totalCount = 0;
+            for(let k of keys) totalCount += stockItems[k].count;
+            document.getElementById('total-items').innerText = totalItems;
+            document.getElementById('total-count').innerText = totalCount;
+
+            if(keys.length === 0) {
+                grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;"><div style="font-size: 2rem; margin-bottom: 10px;">🛒</div><div>No items counted yet.</div></div>`;
+                return;
+            }
+            grid.innerHTML = keys.map(name => {
+                const data = stockItems[name];
+                return `<div class="stock-card"><img src="data:image/jpeg;base64,${data.image}" alt="${name}"><div class="stock-count">${data.count}</div><div class="stock-name">${name}</div></div>`;
+            }).join('');
+        }
+
+        window.addEventListener('resize', resizeStockCanvas);
+    </script>
+</body>
+</html>

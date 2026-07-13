@@ -1,0 +1,4 @@
+python-3.9.18
+
+
+uvicorn server:app --host localhost  --port 8000
