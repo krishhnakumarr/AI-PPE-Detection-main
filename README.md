@@ -4,7 +4,7 @@
 
 **Category:** Industry Defined Problem   |  **Organization:** Jyoti CNC Automation, Rajkot 
 
-![AI CCTV Surveillance · Streamlit_page-0001](https://github.com/user-attachments/assets/58a5799f-b7a4-47f7-b165-b4078429a1ea) ![AI CCTV Surveillance · Streamlit2_page-0001](https://github.com/user-attachments/assets/452a0632-cbe2-4a3b-b6ee-3c876327804f)
+![AI CCTV Surveillance · Streamlit_page-0001](https://github.com/krishhnakumarr/AI-PPE-Detection-main/blob/main/screencapture-localhost-8000-2026-07-13-09_04_48.png) ![AI CCTV Surveillance · Streamlit2_page-0001](https://github.com/krishhnakumarr/AI-PPE-Detection-main/blob/main/screencapture-localhost-8000-2026-07-13-09_05_44.png)
 
 ---
 
@@ -77,7 +77,7 @@ Using advanced **Deep Learning models** and **Computer Vision**, the system ensu
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/darshan1654/AI-PPE-Detection.git
+git clone https://github.com/krishhnakumarr/AI-PPE-Detection-main.git
 
 # 2. Create and activate a virtual environment
 python -m venv venv
