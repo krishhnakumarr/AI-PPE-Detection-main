@@ -50,7 +50,7 @@ Using advanced **Deep Learning models** and **Computer Vision**, the system ensu
 |----------------|--------------------|
 | 💡 AI Model     | YOLOv8 (Ultralytics) |
 | 🧠 Backend       | Python, OpenCV     |
-| 🌐 Frontend/UI  | Streamlit          |
+| 🌐 Frontend/UI  | Streamlit /HTML CSS         |
 | 🎥 Video Input  | Webcam/IP Camera   |
 | 📊 Data Logging | Pandas, CSV Logs   |
 
@@ -90,23 +90,10 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
----
 
-## 📁 Project Structure
-
-```
-├── app.py               # Streamlit app
-├── best.pt              # YOLOv8 model files
-├── yolov8n.pt           # YOLOv8 model files
-├── violation_logs.csv   # Detection logs CSV file
-├── requirements.txt     # Dependencies
-├── packages.txt         # packages
-└── runtime.txt          # For deployment (e.g., Heroku)
-```
 
 ---
 
-## 👨‍💻 Team Details
 
 **Group ID:** G00171
 
@@ -128,40 +115,5 @@ streamlit run app.py
 * 📤 Auto-upload violation clips
 * 📡 Multi-location camera support
 
----
 
-## 🏆 Achievements
 
-* ✅ Used in **Real Industrial setup** at Jyoti CNC
-* 🎓 Presented at **College-level expo**
-* 📡 Successfully tested with **Live Camera feeds**
-
----
-
-## 📜 License
-
-For **Academic and Research use** only.
-
----
-
-## 🙏 Acknowledgements
-
-* [Ultralytics YOLOv8](https://github.com/ultralytics/ultralytics)
-* [OpenCV](https://opencv.org)
-* [Streamlit](https://streamlit.io)
-* Jyoti CNC Automation Pvt. Ltd.
-* SVIT Vasad
-
----
-
-## 📬 Contact
-
-📧 [janiparam61@gmail.com](mailto:janiparam61@gmail.com)
-📧 [darshanpardeshi1654@gmail.com](mailto:darshanpardeshi1654@gmail.com)
-📧 [22ce113@svitvasad.ac.in](mailto:22ce113@svitvasad.ac.in)
-📧 [mpdarshanpanchal001031@gmail.com](mailto:mpdarshanpanchal001031@gmail.com)
-📧 [ravaljaymin2908@gmail.com](mailto:ravaljaymin2908@gmail.com)
-
-<img width="709" height="186" alt="image" src="https://github.com/user-attachments/assets/9afae834-e0bd-4a0f-9b6a-919b491df72d" />
-
----
